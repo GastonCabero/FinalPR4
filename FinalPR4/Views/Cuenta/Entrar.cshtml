@@ -1,0 +1,10 @@
+@{ ViewData["Title"] = "Iniciar sesión"; }
+<section class="panel estrecho">
+    <h1>Iniciar sesión</h1>
+    <form asp-action="Entrar" method="post" class="campos">
+        <div asp-validation-summary="All" role="alert"></div>
+        <label>Usuario <input name="nombre" autocomplete="username" required></label>
+        <label>Contraseña <input name="clave" type="password" autocomplete="current-password" required></label>
+        <button>Entrar</button>
+    </form>
+</section>

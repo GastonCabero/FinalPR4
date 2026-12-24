@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>@ViewData["Title"] | Punto de venta</title>
+    <link rel="stylesheet" href="~/sitio.css" asp-append-version="true">
+</head>
+<body>
+    <div class="app-shell">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            <aside class="sidebar">
+                <a class="marca" asp-controller="Ventas" asp-action="Index" aria-label="Punto de venta, inicio">
+                    <span class="marca-icono" aria-hidden="true">
+                        <svg viewBox="0 0 48 48" role="img"><path d="M8 19h32v22H8z"/><path d="M5 19 10 7h28l5 12M5 19c0 4 6 5 9 1 3 4 8 4 11 0 3 4 8 4 11 0 3 4 8 3 8-1M17 41V28h14v13"/></svg>
+                    </span>
+                    <span class="marca-texto"><strong>VENTAS</strong><small>Punto de venta</small></span>
+                </a>
+                <div class="menu-etiqueta">MÓDULOS</div>
+                <nav class="menu-lateral" aria-label="Menú principal">
+                    <a class="menu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Ventas" ? "activo" : "")" asp-controller="Ventas" asp-action="Index"><span aria-hidden="true">▤</span>Ventas</a>
+                    <a class="menu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Catalogo" ? "activo" : "")" asp-controller="Catalogo" asp-action="Index"><span aria-hidden="true">▦</span>Catálogo</a>
+                    @if (User.IsInRole("Administrador"))
+                    {
+                        <a class="menu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "TiposCliente" ? "activo" : "")" asp-controller="TiposCliente" asp-action="Index"><span aria-hidden="true">♙</span>Tipos de cliente</a>
+                        <a class="menu-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Cuenta" ? "activo" : "")" asp-controller="Cuenta" asp-action="NuevoVendedor"><span aria-hidden="true">♧</span>Vendedores</a>
+                    }
+                </nav>
+                <div class="sidebar-pie">
+                    <div class="usuario-resumen"><span class="avatar" aria-hidden="true">@User.Identity.Name?.FirstOrDefault()</span><span><strong>@User.Identity.Name</strong><small>@(User.IsInRole("Administrador") ? "Administrador" : "Vendedor")</small></span></div>
+                    <form asp-controller="Cuenta" asp-action="Salir" method="post"><button class="salir-link"><span aria-hidden="true">↪</span> Cerrar sesión</button></form>
+                </div>
+            </aside>
+        }
+        <div class="contenido-app">
+            @if (User.Identity?.IsAuthenticated != true)
+            {
+                <header class="cabecera-publica"><a class="marca marca-publica" asp-controller="Ventas" asp-action="Index"><span class="marca-icono" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 19h32v22H8z"/><path d="M5 19 10 7h28l5 12M5 19c0 4 6 5 9 1 3 4 8 4 11 0 3 4 8 4 11 0 3 4 8 3 8-1M17 41V28h14v13"/></svg></span><span class="marca-texto"><strong>VENTAS</strong><small>Punto de venta</small></span></a></header>
+            }
+            <main class="@ViewData["ClasePrincipal"]">
+                @if (TempData["Mensaje"] is string mensaje)
+                {
+                    <p class="aviso" role="status">@mensaje</p>
+                }
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+</body>
+</html>

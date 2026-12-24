@@ -1,0 +1,155 @@
+@model FormularioVenta
+@{
+    ViewData["Title"] = "Nueva venta";
+    ViewData["ClasePrincipal"] = "venta-amplia";
+    var categorias = (List<Categoria>)ViewBag.Categorias;
+    var productos = ((List<Producto>)ViewBag.Productos).ToDictionary(p => p.Id);
+    var categoriaNombres = categorias.ToDictionary(c => c.Id, c => c.Nombre);
+    var categoriaActiva = categorias.Find(c => c.Id == Model.CategoriaSeleccionadaId);
+    var visibles = productos.Values.Where(p => categoriaActiva == null || p.CategoriaId == categoriaActiva.Id).ToList();
+    var resumen = (ResumenDescuento)ViewBag.Resumen;
+    string ImagenProducto(string nombre, string nombreCategoria)
+    {
+        var producto = nombre.ToLowerInvariant();
+        var categoria = nombreCategoria.ToLowerInvariant();
+        if (producto.Contains("bolígrafo") || producto.Contains("boligrafo")) return "~/images/productos/boligrafo.svg";
+        if (producto.Contains("cartulina")) return "~/images/productos/cartulina.svg";
+        if (producto.Contains("acuarela")) return "~/images/productos/acuarelas.svg";
+        if (producto.Contains("carpeta")) return "~/images/productos/carpeta.svg";
+        if (producto.Contains("cinta adhesiva") || producto.Contains("cinta")) return "~/images/productos/cinta.svg";
+        if (categoria.Contains("papelería") || categoria.Contains("papeleria")) return "~/images/productos/boligrafo.svg";
+        if (categoria.Contains("papel")) return "~/images/productos/cartulina.svg";
+        if (categoria.Contains("arte")) return "~/images/productos/acuarelas.svg";
+        if (categoria.Contains("organiz")) return "~/images/productos/carpeta.svg";
+        if (categoria.Contains("adhes") || categoria.Contains("corte")) return "~/images/productos/cinta.svg";
+        return "~/images/productos/producto.svg";
+    }
+}
+<div class="titulo"><h1>Nueva venta</h1><a asp-action="Index">Volver a ventas</a></div>
+<form asp-action="Nueva" method="post">
+    <input type="hidden" asp-for="CategoriaSeleccionadaId">
+    <div asp-validation-summary="All" role="alert"></div>
+    <div class="venta-columnas">
+        <div>
+            <section class="panel" aria-labelledby="categorias-titulo">
+                <h2 id="categorias-titulo">Categorías</h2>
+                <div class="filtros">
+                    <button name="categoria" value="0" formnovalidate class="filtro"
+                            aria-pressed="@((categoriaActiva == null).ToString().ToLowerInvariant())">Todas</button>
+                    @foreach (var categoria in categorias)
+                    {
+                        <button name="categoria" value="@categoria.Id" formnovalidate class="filtro"
+                                aria-pressed="@((categoria.Id == categoriaActiva?.Id).ToString().ToLowerInvariant())">@categoria.Nombre</button>
+                    }
+                </div>
+            </section>
+
+            <section class="panel" aria-labelledby="productos-titulo">
+                <div class="productos-cabecera">
+                    <div>
+                        <h2 id="productos-titulo">@(categoriaActiva?.Nombre ?? "Todos los productos")</h2>
+                        <span class="ayuda">@(visibles.Count == 1 ? "1 producto" : $"{visibles.Count} productos")</span>
+                    </div>
+                    <label>Cantidad a añadir <input asp-for="CantidadNueva" min="1" max="1000"></label>
+                </div>
+                @if (visibles.Count == 0)
+                {
+                    <p class="ayuda">Esta categoría no tiene productos.</p>
+                }
+                else
+                {
+                    <ul class="productos-venta" tabindex="0" aria-label="Productos de la categoría">
+                        @foreach (var producto in visibles)
+                        {
+                            <li class="producto-venta-fila">
+                                <span class="mini-producto tono-@(Math.Abs(producto.CategoriaId % 5))"><img src="@Url.Content(ImagenProducto(producto.Nombre, categoriaNombres[producto.CategoriaId]))" alt=""></span>
+                                <div class="producto-venta-datos">
+                                    <strong>@producto.Nombre</strong>
+                                    <small>@(producto.Stock == 0 ? "Sin stock" : $"Stock: {producto.Stock}")</small>
+                                </div>
+                                <span class="producto-venta-precio">Bs @((producto.PrecioCentavos / 100m).ToString("0.00"))</span>
+                                <button name="agregarProducto" value="@producto.Id" formnovalidate
+                                        aria-label="Añadir @producto.Nombre" disabled="@(producto.Stock == 0)">＋ Añadir</button>
+                            </li>
+                        }
+                    </ul>
+                }
+            </section>
+        </div>
+
+        <section class="panel campos venta-carrito" aria-labelledby="carrito-titulo">
+            <h2 id="carrito-titulo">Carrito</h2>
+            <label>Cliente
+                <select asp-for="ClienteId" required>
+                    <option value="">Selecciona un cliente</option>
+                    @foreach (Cliente cliente in ViewBag.Clientes) { <option value="@cliente.Id">@cliente.Nombre</option> }
+                </select>
+            </label>
+            <div class="tipo-cliente-fila">
+                <label>Tipo de cliente
+                    <select asp-for="TipoClienteId">
+                        @foreach (TipoCliente tipo in ViewBag.TiposCliente)
+                        {
+                            <option value="@tipo.Id">@tipo.Nombre (@(tipo.Porcentaje) %)</option>
+                        }
+                    </select>
+                </label>
+                <button name="operacion" value="descuento" formnovalidate>Aplicar descuento</button>
+            </div>
+            @if (Model.Lineas.Count == 0)
+            {
+                <p class="carrito-vacio">El carrito está vacío.</p>
+            }
+            else
+            {
+                <div class="tabla"><table>
+                    <thead><tr><th>Producto</th><th>Cant.</th><th>Subtotal</th><th>Acción</th></tr></thead>
+                    <tbody>
+                    @for (var i = 0; i < Model.Lineas.Count; i++)
+                    {
+                        var linea = Model.Lineas[i];
+                        var producto = productos.GetValueOrDefault(linea.ProductoId);
+                        var subtotal = (long)(producto?.PrecioCentavos ?? 0) * (linea.Cantidad ?? 0);
+                        <tr>
+                            <td>
+                                <input type="hidden" asp-for="Lineas[i].ProductoId">
+                                <input type="hidden" asp-for="Lineas[i].Cantidad">
+                                @(producto?.Nombre ?? "Producto no disponible")
+                            </td>
+                            <td>@linea.Cantidad</td>
+                            <td>Bs @((subtotal / 100m).ToString("0.00"))</td>
+                            <td><button class="peligro" name="quitar" value="@i" formnovalidate
+                                        aria-label="Quitar @(producto?.Nombre ?? "producto")">Quitar</button></td>
+                        </tr>
+                    }
+                    </tbody>
+                </table></div>
+            }
+            <div class="venta-total">
+                <div>
+                    @if (resumen.Porcentaje > 0)
+                    {
+                        <div>Subtotal Bs @((resumen.SubtotalCentavos / 100m).ToString("0.00"))</div>
+                        <div>Descuento (@resumen.Porcentaje %) Bs @((resumen.DescuentoCentavos / 100m).ToString("0.00"))</div>
+                    }
+                    <p class="total">Total Bs @((resumen.TotalCentavos / 100m).ToString("0.00"))</p>
+                </div>
+                <span>@(Model.Lineas.Sum(l => l.Cantidad ?? 0) == 1 ? "1 unidad" : $"{Model.Lineas.Sum(l => l.Cantidad ?? 0)} unidades")</span>
+            </div>
+            <fieldset>
+                <legend>Pago</legend>
+                <div class="rejilla">
+                    <label>Método <select asp-for="Metodo"><option>Efectivo</option><option>QR</option><option>Tarjeta</option></select></label>
+                    <label>Monto recibido en Bs <input asp-for="Recibido" type="number" min="0" step="0.01"></label>
+                </div>
+                <p class="ayuda">Para QR o tarjeta, ingresa el importe exacto. Si el total es cero, deja el monto vacío.</p>
+                <button name="operacion" value="calcular" formnovalidate>Calcular cambio en efectivo</button>
+                @if (ViewBag.CambioCentavos is long cambio)
+                {
+                    <p class="total" role="status">Cambio a entregar Bs @((cambio / 100m).ToString("0.00"))</p>
+                }
+            </fieldset>
+            <button>Registrar venta</button>
+        </section>
+    </div>
+</form>

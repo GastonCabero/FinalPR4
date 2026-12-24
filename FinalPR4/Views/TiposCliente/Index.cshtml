@@ -1,0 +1,23 @@
+@model List<TipoCliente>
+@{ ViewData["Title"] = "Tipos de cliente"; }
+<div class="titulo"><h1>Tipos de cliente</h1></div>
+<section class="panel campos">
+    <h2>Tipos configurados</h2>
+    @foreach (var tipo in Model)
+    {
+        <form asp-action="Guardar" asp-route-id="@tipo.Id" method="post" class="tipo-cliente-fila"
+              aria-label="Editar @tipo.Nombre">
+            <label>Nombre <input name="nombre" value="@tipo.Nombre" required maxlength="60"></label>
+            <label>Descuento (%) <input name="porcentaje" value="@tipo.Porcentaje" type="number" min="0" max="100" required></label>
+            <button>Guardar</button>
+        </form>
+    }
+</section>
+<section class="panel">
+    <h2>Nuevo tipo</h2>
+    <form asp-action="Guardar" method="post" class="tipo-cliente-fila" aria-label="Nuevo tipo">
+        <label>Nombre <input name="nombre" required maxlength="60"></label>
+        <label>Descuento (%) <input name="porcentaje" type="number" min="0" max="100" required></label>
+        <button>Crear tipo</button>
+    </form>
+</section>

@@ -1,0 +1,9 @@
+C:\Users\SCPC510\Downloads\pr4\FinalPR4\obj\Debug\net8.0\Ventas.csproj.AssemblyReference.cache
+C:\Users\SCPC510\Downloads\pr4\FinalPR4\obj\Debug\net8.0\rpswa.dswa.cache.json
+C:\Users\SCPC510\Downloads\pr4\FinalPR4\obj\Debug\net8.0\Ventas.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\SCPC510\Downloads\pr4\FinalPR4\obj\Debug\net8.0\Ventas.AssemblyInfoInputs.cache
+C:\Users\SCPC510\Downloads\pr4\FinalPR4\obj\Debug\net8.0\Ventas.AssemblyInfo.cs
+C:\Users\SCPC510\Downloads\pr4\FinalPR4\obj\Debug\net8.0\Ventas.csproj.CoreCompileInputs.cache
+C:\Users\SCPC510\Downloads\pr4\FinalPR4\obj\Debug\net8.0\Ventas.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\SCPC510\Downloads\pr4\FinalPR4\obj\Debug\net8.0\Ventas.RazorAssemblyInfo.cache
+C:\Users\SCPC510\Downloads\pr4\FinalPR4\obj\Debug\net8.0\Ventas.RazorAssemblyInfo.cs

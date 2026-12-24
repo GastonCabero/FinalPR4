@@ -1,0 +1,16 @@
+CP-01 · La página exige iniciar sesión
+CP-02 · Una contraseña incorrecta muestra el error
+CP-03 · El administrador entra y ve el registro de ventas
+CP-04 · Se guardan la categoría y el cliente
+CP-05 · El administrador crea y edita un producto con precio decimal
+CP-06 · El vendedor recibe 403 al intentar gestionar productos
+CP-07 · Se rechaza la venta si falta stock
+CP-08 · Se rechaza el efectivo insuficiente
+CP-09 · La venta calcula el cambio, descuenta stock y conserva el producto vendido
+CP-10 · QR valida el monto exacto y el vendedor solo consulta sus ventas
+CP-11 · El carrito añade productos, acumula cantidades y recalcula al quitar
+CP-12 · Tarjeta registra el monto exacto sin cambio
+CP-13 · El filtro muestra la categoría elegida y conserva cliente y carrito
+CP-14 · La promo aplica 10 % y calcula el cambio sobre el total con descuento
+CP-15 · La cortesía registra una salida sin cobro y descuenta el stock
+CP-16 · El administrador configura tipos y los descuentos de ventas anteriores se conservan

@@ -1,0 +1,34 @@
+@model Venta
+@{ ViewData["Title"] = $"Venta #{Model.Id}"; }
+<div class="titulo"><h1>Venta #@Model.Id</h1><a asp-action="Index">Volver a ventas</a></div>
+<section class="panel">
+    <p><strong>Cliente</strong> @Model.Cliente.Nombre</p>
+    <p><strong>Registró</strong> @Model.Usuario.Nombre</p>
+    <div class="tabla"><table>
+        <thead><tr><th>Producto</th><th>Cantidad</th><th>Precio unitario</th><th>Subtotal</th></tr></thead>
+        <tbody>
+        @foreach (var linea in Model.Detalles)
+        {
+            <tr><td>@linea.NombreProducto</td><td>@linea.Cantidad</td>
+                <td>Bs @((linea.PrecioCentavos / 100m).ToString("0.00"))</td>
+                <td>Bs @((linea.PrecioCentavos * (long)linea.Cantidad / 100m).ToString("0.00"))</td></tr>
+        }
+        </tbody>
+    </table></div>
+    @if (Model.Descuento is { } descuento)
+    {
+        <p><strong>Tipo de cliente</strong> @descuento.TipoClienteNombre</p>
+        @if (descuento.Porcentaje > 0)
+        {
+            <p>Subtotal Bs @(((Model.TotalCentavos + descuento.ImporteCentavos) / 100m).ToString("0.00"))</p>
+            <p>Descuento (@descuento.Porcentaje %) Bs @((descuento.ImporteCentavos / 100m).ToString("0.00"))</p>
+        }
+    }
+    <p class="total">Total Bs @((Model.TotalCentavos / 100m).ToString("0.00"))</p>
+    <p><strong>Pago</strong> @Model.Pago.Metodo</p>
+    <p><strong>Monto recibido</strong> Bs @((Model.Pago.RecibidoCentavos / 100m).ToString("0.00"))</p>
+    @if (Model.Pago.Metodo == "Efectivo")
+    {
+        <p><strong>Cambio</strong> Bs @((Model.Pago.CambioCentavos(Model.TotalCentavos) / 100m).ToString("0.00"))</p>
+    }
+</section>

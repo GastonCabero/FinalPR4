@@ -1,0 +1,64 @@
+@model List<Producto>
+@{
+    ViewData["Title"] = "Catálogo";
+    var admin = User.IsInRole("Administrador");
+    string ImagenProducto(string nombre, string nombreCategoria)
+    {
+        var producto = nombre.ToLowerInvariant();
+        var categoria = nombreCategoria.ToLowerInvariant();
+        if (producto.Contains("bolígrafo") || producto.Contains("boligrafo")) return "~/images/productos/boligrafo.svg";
+        if (producto.Contains("cartulina")) return "~/images/productos/cartulina.svg";
+        if (producto.Contains("acuarela")) return "~/images/productos/acuarelas.svg";
+        if (producto.Contains("carpeta")) return "~/images/productos/carpeta.svg";
+        if (producto.Contains("cinta adhesiva") || producto.Contains("cinta")) return "~/images/productos/cinta.svg";
+        if (categoria.Contains("papelería") || categoria.Contains("papeleria")) return "~/images/productos/boligrafo.svg";
+        if (categoria.Contains("papel")) return "~/images/productos/cartulina.svg";
+        if (categoria.Contains("arte")) return "~/images/productos/acuarelas.svg";
+        if (categoria.Contains("organiz")) return "~/images/productos/carpeta.svg";
+        if (categoria.Contains("adhes") || categoria.Contains("corte")) return "~/images/productos/cinta.svg";
+        return "~/images/productos/producto.svg";
+    }
+}
+<div class="titulo">
+    <div><span class="sobrelinea">INVENTARIO</span><h1>Catálogo</h1><p class="subtitulo">Productos disponibles para la venta</p></div>
+    @if (admin) { <a class="boton" asp-action="Producto">＋ Nuevo producto</a> }
+</div>
+<section aria-labelledby="productos-heading">
+    <div class="seccion-cabecera"><h2 id="productos-heading">Productos <span class="contador">@Model.Count</span></h2></div>
+    @if (Model.Count == 0)
+    {
+        <div class="panel estado-vacio"><span aria-hidden="true">🛍️</span><h3>Aún no hay productos</h3><p>Agrega productos al catálogo para comenzar a vender.</p></div>
+    }
+    else
+    {
+        <div class="productos-grid">
+            @foreach (var producto in Model)
+            {
+                <article class="producto-card">
+                    <div class="producto-foto tono-@(Math.Abs(producto.CategoriaId % 5))"><img src="@Url.Content(ImagenProducto(producto.Nombre, producto.Categoria.Nombre))" alt="Imagen de @producto.Nombre" loading="lazy"><small>@producto.Categoria.Nombre</small></div>
+                    <div class="producto-info"><span class="producto-categoria">@producto.Categoria.Nombre</span><h3>@producto.Nombre</h3><div class="producto-pie"><strong>Bs @((producto.PrecioCentavos / 100m).ToString("0.00"))</strong><span class="stock @(producto.Stock == 0 ? "agotado" : "")">@(producto.Stock == 0 ? "Agotado" : $"Stock {producto.Stock}")</span></div>
+                        @if (admin)
+                        {
+                            <div class="producto-acciones"><a asp-action="Producto" asp-route-id="@producto.Id">Editar</a><form asp-action="EliminarProducto" asp-route-id="@producto.Id" method="post"><button class="enlace-peligro" aria-label="Eliminar @producto.Nombre">Eliminar</button></form></div>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>
+<div class="rejilla rejilla-admin">
+    <section class="panel">
+        <div class="seccion-cabecera"><div><span class="sobrelinea">ORGANIZACIÓN</span><h2>Categorías</h2></div></div>
+        <ul class="lista-chips">@foreach (Categoria categoria in ViewBag.Categorias) { <li>@categoria.Nombre</li> }</ul>
+        @if (admin)
+        {
+            <form asp-action="Categoria" method="post" class="form-inline"><label class="sr-only" for="nueva-categoria">Nombre de categoría</label><input id="nueva-categoria" name="nombre" placeholder="Nueva categoría" required maxlength="100"><button>Agregar</button></form>
+        }
+    </section>
+    <section class="panel">
+        <div class="seccion-cabecera"><div><span class="sobrelinea">PERSONAS</span><h2>Clientes</h2></div></div>
+        <ul class="lista-clientes">@foreach (Cliente cliente in ViewBag.Clientes) { <li><span class="cliente-punto" aria-hidden="true">@cliente.Nombre.FirstOrDefault()</span>@cliente.Nombre</li> }</ul>
+        <form asp-action="Cliente" method="post" class="form-inline"><label class="sr-only" for="nuevo-cliente">Nombre de cliente</label><input id="nuevo-cliente" name="nombre" placeholder="Nuevo cliente" required maxlength="100"><button>Agregar</button></form>
+    </section>
+</div>

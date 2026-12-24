@@ -1,0 +1,16 @@
+@model FormularioProducto
+@{ ViewData["Title"] = ViewContext.RouteData.Values["id"] == null ? "Nuevo producto" : "Editar producto"; }
+<div class="titulo"><h1>@ViewData["Title"]</h1><a asp-action="Index">Volver al catálogo</a></div>
+<form asp-action="Producto" asp-route-id="@ViewContext.RouteData.Values["id"]" method="post" class="panel campos estrecho">
+    <div asp-validation-summary="All" role="alert"></div>
+    <label>Nombre <input asp-for="Nombre" required maxlength="100"></label>
+    <label>Categoría
+        <select asp-for="CategoriaId" required>
+            <option value="">Selecciona una categoría</option>
+            @foreach (Categoria categoria in ViewBag.Categorias) { <option value="@categoria.Id">@categoria.Nombre</option> }
+        </select>
+    </label>
+    <label>Precio en Bs <input asp-for="Precio" type="number" min="0.01" step="0.01" required></label>
+    <label>Stock <input asp-for="Stock" min="0" required></label>
+    <button>Guardar producto</button>
+</form>

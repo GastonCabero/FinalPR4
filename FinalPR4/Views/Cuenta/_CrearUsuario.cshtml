@@ -1,0 +1,7 @@
+@model (string Accion, string Boton)
+<form asp-action="@Model.Accion" method="post" class="campos">
+    <div asp-validation-summary="All" role="alert"></div>
+    <label>Usuario <input name="nombre" autocomplete="username" required minlength="3" maxlength="60"></label>
+    <label>Contraseña <input name="clave" type="password" autocomplete="new-password" required minlength="10" maxlength="128"></label>
+    <button>@Model.Boton</button>
+</form>
